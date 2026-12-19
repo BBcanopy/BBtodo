@@ -6,7 +6,7 @@ services:
       context: ./server
       dockerfile: Dockerfile
     environment:
-      CLIENT_URL: http://web
+      CLIENT_URL: http://web.test
       SESSION_SECRET: ci-session-secret-12345678901234567890
       OIDC_ISSUER: https://accounts.google.com
       OIDC_CLIENT_ID: bbtodo-ci
@@ -20,6 +20,10 @@ services:
       start_period: 5s
 
   web:
+    # Chromium upgrades the bare hostname "web" to HTTPS via HSTS.
+    networks:
+      default:
+        aliases: [web.test]
     build:
       context: ./web
       dockerfile: Dockerfile
@@ -56,7 +60,7 @@ services:
       dockerfile: ./e2e/Dockerfile
     environment:
       CI: "1"
-      PLAYWRIGHT_BASE_URL: http://web
+      PLAYWRIGHT_BASE_URL: http://web.test
     depends_on:
       server:
         condition: service_healthy
